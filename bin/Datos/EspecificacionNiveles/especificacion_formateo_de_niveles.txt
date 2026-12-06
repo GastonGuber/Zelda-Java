@@ -1,0 +1,113 @@
+ESPECIFICACIÓN TÉCNICA: FORMATEO DE NIVELES (.TXT) | CÁTEDRA TDP
+Especificación del Formato de Archivos de Nivel
+Proyecto Cuatrimestral: The Legend of Zelda: Link's Awakening | Materia: Tecnología de Programación (TdP)
+
+================================================================================
+1. INTRODUCCIÓN Y PROPÓSITO
+================================================================================
+El presente documento describe la especificación técnica del formato de archivos planos de texto (.txt) utilizados por la clase CargarNivel para la lectura y construcción de los niveles del juego.
+
+================================================================================
+2. ESTRUCTURA GENERAL DEL ARCHIVO .TXT
+================================================================================
+- Cada archivo describe un nivel completo, formado por cuatro escenas dispuestas en una grilla de 2 x 2.
+- Cada escena comienza con una línea de encabezado que indica su posición en la grilla con el formato FILAxCOLUMNA: 0x0, 0x1, 1x0 y 1x1. Las cuatro deben estar presentes y ninguna puede repetirse.
+- Debajo del encabezado va la representación matricial de caracteres de la escena, donde cada fila corresponde a una línea de texto y cada columna a la posición horizontal dentro de la escena.
+- Las dimensiones esperadas por cada escena son de 11 filas por 16 columnas.
+- Las escenas se separan con una línea en blanco (las líneas vacías se ignoran).
+- Los caracteres representan celdas transitables, entidades lógicas, obstáculos o enemigos.
+- El borde de cada escena se cierra con 'X' (que se dibuja como pared). Un hueco ('.') en el borde es una puerta hacia la escena vecina de ese lado; la puerta debe abrirse en las mismas celdas en ambas escenas y la celda de llegada debe quedar libre.
+- Link comienza el nivel en la escena 0x0.
+
+================================================================================
+3. TABLA DE CODIFICACIÓN DE SÍMBOLOS POR INTERFAZ / CLASE ABSTRACTA
+================================================================================
+A continuación se detalla la correspondencia entre cada símbolo del archivo plano, la entidad representada y la interfaz o clase abstracta más cercana en la jerarquía del diseño:
+
+SÍMBOLO | ENTIDAD DEL DOMINIO         | INTERFAZ / CATEGORÍA | COMPORTAMIENTO / DESCRIPCIÓN
+--------+----------------------------+----------------------+------------------------------------------------------------------
+ .      | Suelo Libre / Vacío        | Transitable          | Espacio transitable sin obstáculos ni entidades.
+ L      | Spawn de Link              | Link                 | Punto de aparición inicial obligatorio de Link en la escena.
+ X      | Roca                       | ObstaculoImpasable   | Obstáculo rígido impasable. Bloquea movimiento.
+ A      | Agua                       | ObstaculoImpasable   | Obstáculo líquido impasable. Bloquea paso a pie.
+ P      | Pasto                      | Obstaculo            | Reduce la velocidad de Link y es destruible con la espada.
+ V      | Caída al Vacío             | Obstaculo            | Provoca daño (0.5 corazón) y reinicia a Link al origen.
+ S      | Suelo Quebradizo           | Obstaculo            | Se destruye al pisarlo y se convierte en Caída al Vacío.
+ M      | Moblin                     | EnemigoCaminante     | Patrulla y realiza daño por contacto (0.5 corazón).
+ E      | Moblin c/Espada y Escudo   | EnemigoCaminante     | Bloquea ataques frontales con escudo. Requiere 2 golpes.
+ O      | Octorok                    | EnemigoCaminante     | Dispara proyectiles al detectar alineación con Link.
+ Z      | Erizo de Mar               | Enemigo              | Enemigo estático. Daño por contacto. Requiere 1 golpe.
+ T      | Trampa de Cuchillas        | Enemigo              | Se abalanza rápidamente al detectar el cruce. Indestructible.
+ W      | Wizzrobe                   | Enemigo              | Se teletransporta y dispara magias. Requiere 2 golpes.
+ J      | Master Stalfos             | Jefes De Nivel       | Jefe de nivel. Ataques de espada y salto. 5+ golpes.
+ H      | Stone Hinox                | Jefes De Nivel       | Jefe del nivel 2. Embiste, lanza tres rocas y provoca avalanchas (1 corazón cada ataque). Solo es vulnerable tras embestir. 10 golpes.
+ R      | Rupia                      | PowerUp              | Consumible que otorga de 1 a 5 rupias de valor.
+ B      | Bellota                    | PowerUp              | Otorga protección temporal reduciendo daño recibido.
+ C      | Corazón                    | PowerUp              | Recupera 1 corazón completo de vida de Link.
+ F      | Fragmento de Corazón       | PowerUp              | Aumenta la vida máxima tras recolectar 4 fragmentos.
+ G      | Espada                     | PowerUp              | Link obtiene la espada al recogerla. La conserva en los niveles siguientes.
+
+================================================================================
+4. NIVELES DEL JUEGO
+================================================================================
+El juego tiene dos niveles, que se juegan en orden. Al derrotar al jefe de un nivel, Link pasa al siguiente conservando sus vidas, corazones, rupias, puntaje y espada. La partida se gana al derrotar al jefe del último nivel.
+
+NIVEL | ARCHIVO     | JEFE                | TEMA GRÁFICO
+------+-------------+---------------------+----------------------------------------------------------
+ 1    | nivel1.txt  | Master Stalfos (J)  | Base: imagenes/sprites/original
+ 2    | nivel2.txt  | Stone Hinox (H)     | Base: imagenes/sprites/original
+
+- Cada nivel debe contener un único jefe ('J' o 'H'); derrotarlo completa el nivel.
+- El tema gráfico solo cambia el escenario (fondo, paredes, rocas, pasto, agua y caídas al vacío). Sus imágenes van en una subcarpeta del dominio con la misma estructura que la carpeta base (escenas/ y entidades/).
+
+Recorrido del nivel 1: 0x0 (inicio) -> 0x1 -> 1x1 -> 1x0 (jefe).
+Recorrido del nivel 2: 0x0 (inicio) -> 1x0 -> 1x1 -> 0x1 (jefe).
+
+Escenas del nivel 2:
+- 0x0, Patio del oasis: canales de agua, pilar de rocas central, Octoroks y Moblins. Salida por abajo.
+- 1x0, Sala de los abismos: zanjas de caída al vacío y pasto con suelo quebradizo escondido ('S' se ve como pasto). Salida por la derecha.
+- 1x1, Salón de las trampas: cuadrado de pasto con un Wizzrobe, trampas de cuchillas, Moblins con escudo y un erizo. Salida por arriba.
+- 0x1, Sala de Stone Hinox: estanques en las esquinas y cuatro pilares que sirven de cobertura contra las rocas del jefe.
+
+================================================================================
+5. EJEMPLO DE MATRIZ DE ESCENA (nivel1.txt)
+================================================================================
+Ejemplo de una escena de 11 filas por 16 columnas con entidades:
+
+XXXXXXXXXXXXXXXX
+X..............X
+X.P.P....P.P...X
+X.P.Z....P.O...X
+X...L..........X
+X..AAAAAAA.....X
+X..A..V..A..R..X
+X..A..S..A..B..X
+X.P....T....P..X
+X.P..C..F...P..X
+XXXXXXXXXXXXXXXX
+
+Ejemplo de una escena del nivel 2 (0x1, sala de Stone Hinox), con la puerta de entrada abierta en el borde inferior:
+
+0x1
+XXXXXXXXXXXXXXXX
+X..............X
+X.AA........AA.X
+X.A..X....X..A.X
+X..............X
+X.......H......X
+X..............X
+X.A..X....X..A.X
+X.AA........AA.X
+X..............X
+XXX..XXXXXXXXXXX
+
+================================================================================
+6. REGLAS DE VALIDACIÓN Y EXCEPCIONES DE CARGA
+================================================================================
+La clase CargarNivel realiza las siguientes comprobaciones de calidad antes de enviar la estructura de datos a la Capa de Lógica:
+
+- Existencia del Archivo: Si el archivo no se encuentra en la ruta especificada, se captura la excepción de $E/S$ y se interrumpe la carga con un mensaje informativo.
+- Escenas Completas: Cada encabezado debe tener el formato 0x0, 0x1, 1x0 o 1x1, sin repetirse, y el nivel debe contener las cuatro escenas. De lo contrario, se lanza FormatoInvalidoException.
+- Validación del Spawn de Link: El nivel completo debe contener exactamente un (1) carácter 'L', ubicado en la escena 0x0. Si contiene 0 o más de 1, se lanza la excepción SpawnInvalidoException.
+- Detección de Caracteres Inválidos: Si se lee un símbolo no reconocido en la tabla, se interrumpe el procesamiento mediante SimboloDesconocidoException indicando la coordenada exacta.
+- Dimensiones Homogéneas: Todas las filas deben poseer exactamente la misma cantidad de columnas (16 caracteres). De lo contrario, se lanza FormatoInvalidoException.

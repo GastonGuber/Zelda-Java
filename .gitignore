@@ -1,0 +1,5 @@
+# Carpeta temporal de scripts/compilar.ps1
+build/
+
+# JAR generado localmente (la descarga publica esta en Releases)
+Zelda.jar

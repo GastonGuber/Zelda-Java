@@ -1,0 +1,69 @@
+name: Build y Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configurar Java 8
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Compilar
+        run: |
+          mkdir -p build/clases
+          find . -name '*.java' -not -path './build/*' -not -path './bin/*' > build/fuentes.txt
+          javac -encoding UTF-8 -d build/clases @build/fuentes.txt
+
+      - name: Empaquetar Zelda.jar
+        run: |
+          mkdir -p build/recursos/sonidos
+          cp -r imagenes build/clases/imagenes
+          mkdir -p build/clases/Datos/EspecificacionNiveles build/clases/Datos/Ranking
+          cp Datos/EspecificacionNiveles/*.txt build/clases/Datos/EspecificacionNiveles/
+          cp Datos/Ranking/ranking.txt build/clases/Datos/Ranking/
+          # En Linux, Sonidos/ y sonidos/ son carpetas distintas; el juego pide sonidos/
+          cp Sonidos/*.wav build/recursos/sonidos/ 2>/dev/null || true
+          if [ -d Sonidos/alternativo ]; then
+            cp -r Sonidos/alternativo build/recursos/sonidos/alternativo
+          fi
+          printf 'Main-Class: GUI.Programa\n' > build/MANIFEST.MF
+          jar cfm Zelda.jar build/MANIFEST.MF -C build/clases .
+          jar uf Zelda.jar -C build/recursos sonidos
+
+      - name: Publicar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zelda.jar
+          path: Zelda.jar
+          retention-days: 30
+
+      - name: Crear Release con tag (v1.0, v2.0, ...)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Zelda.jar --repo "$GITHUB_REPOSITORY" --generate-notes
+
+      - name: Actualizar release 'latest' en cada push a main
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --repo "$GITHUB_REPOSITORY" --yes || true
+          git push origin :refs/tags/latest || true
+          gh release create latest Zelda.jar --repo "$GITHUB_REPOSITORY" --title "Ultima version" --notes "La version mas reciente del JAR. Descarga el archivo Zelda.jar y ejecutalo con: java -jar Zelda.jar" --latest

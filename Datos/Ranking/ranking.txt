@@ -1,0 +1,10 @@
+Clasico;Nasim;12170
+No Hit;Nasim;390
+Contrarreloj;aa;5020
+Clasico;Juan;13980
+Contrarreloj;gasti;10670
+Clasico;Nasim;18340
+Clasico;GASTI 10;11560
+Clasico;GASTI;17070
+Contrarreloj;GASTI;10390
+No Hit;GASTI;11610
