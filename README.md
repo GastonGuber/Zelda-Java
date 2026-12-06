@@ -5,6 +5,10 @@
 
 Juego 2D inspirado en *The Legend of Zelda*, hecho en **Java** con interfaz gráfica (**Swing**). Proyecto grupal de **Tecnología de Programación** (DCIC, UNS, 2026 2C, Comisión 13).
 
+> **Nota sobre la publicación del código**  
+> Por restricciones de propiedad intelectual y de uso de material protegido por derechos de autor, la cátedra no autoriza la exposición pública del repositorio académico donde consta el historial de commits y la contribución individual de cada integrante del grupo.  
+> Este repositorio es un **espejo técnico** de ese workspace privado: se clona y publica aquí el árbol de fuentes y recursos resultante, sin el historial colaborativo original, con el único fin de distribuir el artefacto compilable y documentar la arquitectura del sistema.
+
 Repositorio: [GastonGuber/Zelda-Java](https://github.com/GastonGuber/Zelda-Java)
 
 ---
